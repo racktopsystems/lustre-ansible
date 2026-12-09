@@ -1,0 +1,14 @@
+---
+# Manage only /etc/hosts on the Lustre nodes, using the same tasks as
+# global-playbook.yml (tasks/etc-hosts.yml; see group_vars/all for the
+# entries). The entries come from the inventory, not from facts, so no facts
+# are gathered and nodes that are down or outside --limit are still listed.
+#
+#   bash run.sh <inventory-file> etc-hosts-playbook.yml
+- name: Manage /etc/hosts on the Lustre nodes
+  hosts: lustre_nodes
+  become: yes
+  gather_facts: no
+
+  tasks:
+    - import_tasks: tasks/etc-hosts.yml

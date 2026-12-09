@@ -81,6 +81,22 @@ ntp_servers_default:
   - "2.us.pool.ntp.org"
   - "3.us.pool.ntp.org"
 
+# /etc/hosts (tasks/etc-hosts.yml). A marked block in /etc/hosts holds
+#   - etc_hosts_global: entries every site gets (this file)
+#   - etc_hosts_entries: entries for one site, set under `all: vars:` in
+#     its inventory-*.yml (not defined here, so the inventory can set it)
+#   - one line per Lustre node, `hostname` -> ansible_host (or the host's
+#     etc_hosts_address if set), unless etc_hosts_from_inventory is false
+# Each entry is {ip: <address>, names: <name or list of names>}, e.g.
+#
+#   etc_hosts_global:
+#     - {ip: 1.2.3.4, names: [kms01, kms01.example.local]}
+#     - {ip: 1.2.3.5, names: ntp1}
+#
+# Empty by default: only the Lustre nodes are written.
+etc_hosts_global: []
+
+
 # IPMI settings should be consistent across systems. The username normally
 # root, but could be sometihng else.
 ipmi_username: "testuser" # Name of the IPMI user to create

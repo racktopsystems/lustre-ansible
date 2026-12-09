@@ -221,6 +221,8 @@ Registration runs by default. To skip it, for example while the `.oreg` files ar
 
 `run.sh` wraps that command: `bash run.sh <inventory-file>`, run from the root of this repository with the `bsradminpass` file in place. `run-bootstrap.sh` does the same for `bootstrap-keys.yml`.
 
+`run.sh` takes an optional second argument naming another playbook, for example `bash run.sh <inventory-file> etc-hosts-playbook.yml` to manage only `/etc/hosts`. `etc-hosts-playbook.yml` runs the same `tasks/etc-hosts.yml` as `global-playbook.yml` (where it can also be run alone with `--tags etc_hosts`). The managed block in `/etc/hosts` holds `etc_hosts_global` from `group_vars/all`, `etc_hosts_entries` from the inventory (for example under `all: vars:`), and one line per Lustre node mapping its `hostname` to `ansible_host`, or to `etc_hosts_address` when set. Entries outside the block are left alone.
+
 ### fapolicyd on the control node
 On a hardened (STIG) control node, fapolicyd denies every process, root included, from opening a Python file that is not in its trust database. Ansible has to read this repository's own plugins in `library/`, `filter_plugins/` and `test_plugins/`, so without trust entries the run fails at the first custom module with `[Errno 1] Operation not permitted`, after warnings that the filter and test plugins were skipped.
 

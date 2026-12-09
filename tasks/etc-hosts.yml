@@ -1,0 +1,32 @@
+---
+- name: Collect the /etc/hosts entries
+  ansible.builtin.set_fact:
+    etc_hosts_lines: >-
+      {%- set out = [] -%}
+      {%- for e in (etc_hosts_global | default([])) + (etc_hosts_entries | default([])) -%}
+      {%-   set _ = out.append('%-15s %s' | format(e.ip, [e.names] | flatten | join(' '))) -%}
+      {%- endfor -%}
+      {%- if etc_hosts_from_inventory | default(true) -%}
+      {%-   for h in groups['lustre_nodes'] | sort -%}
+      {%-     set hv = hostvars[h] -%}
+      {%-     if hv.hostname is defined -%}
+      {%-       set _ = out.append('%-15s %s' | format(hv.etc_hosts_address | default(hv.ansible_host), hv.hostname)) -%}
+      {%-     endif -%}
+      {%-   endfor -%}
+      {%- endif -%}
+      {{ out | unique }}
+  run_once: true
+
+- name: Manage the cluster block in /etc/hosts
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} lustre-ansible managed hosts"
+    block: "{{ etc_hosts_lines | join('\n') }}"
+    state: "{{ 'present' if etc_hosts_lines else 'absent' }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+    # Falls back to an in-place write only if the atomic rename fails
+    # (e.g. /etc/hosts bind-mounted into a container).
+    unsafe_writes: true
