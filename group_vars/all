@@ -87,10 +87,14 @@ ntp_servers_default:
 #     its inventory-*.yml (not defined here, so the inventory can set it)
 #   - one line per Lustre node, `hostname` -> ansible_host (or the host's
 #     etc_hosts_address if set), unless etc_hosts_from_inventory is false
-# Each entry is {ip: <address>, names: <name or list of names>}.
-etc_hosts_global:
-  - {ip: 10.2.26.10, names: [kms01, kms01.example.local]}
-  - {ip: 10.2.26.1,  names: ntp1}
+# Each entry is {ip: <address>, names: <name or list of names>}, e.g.
+#
+#   etc_hosts_global:
+#     - {ip: 1.2.3.4, names: [kms01, kms01.example.local]}
+#     - {ip: 1.2.3.5, names: ntp1}
+#
+# Empty by default: only the Lustre nodes are written.
+etc_hosts_global: []
 
 
 # IPMI settings should be consistent across systems. The username normally

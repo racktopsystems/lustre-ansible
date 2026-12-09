@@ -1,15 +1,22 @@
 #!/bin/sh
 
 usage() {
-	echo "usage: $0 <inventory-file>" >&2
+	echo "usage: $0 <inventory-file> [playbook]" >&2
+	echo "  playbook defaults to global-playbook.yml" >&2
 	exit 2
 }
 
-[ $# -eq 1 ] || usage
+[ $# -eq 1 ] || [ $# -eq 2 ] || usage
 
 inventory=$1
 if [ ! -f "$inventory" ]; then
 	echo "$0: inventory file '$inventory' does not exist" >&2
+	exit 1
+fi
+
+playbook=${2:-global-playbook.yml}
+if [ ! -f "$playbook" ]; then
+	echo "$0: playbook '$playbook' does not exist" >&2
 	exit 1
 fi
 
@@ -96,4 +103,4 @@ exec ansible-playbook \
 	$vault_args \
 	-v \
 	-i "$inventory" \
-	global-playbook.yml
+	"$playbook"
