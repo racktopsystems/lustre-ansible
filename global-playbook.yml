@@ -76,6 +76,10 @@
       when:
         - is_not_witness
 
+    # Cluster and site names in /etc/hosts (all nodes, witness included).
+    - import_tasks: tasks/etc-hosts.yml
+      tags: [etc_hosts]
+
     # This exchange allows for peers to pass information between each other.
     - import_tasks: tasks/ha-peer-kex.yml
       when:
